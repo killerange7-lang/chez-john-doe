@@ -7,24 +7,72 @@ import { verifier, bilan } from "../outils/verifier.js";
 // ---------- Étape 1 : le générateur de numéros ----------
 // Renvoie une fonction qui renvoie depart + 1, puis depart + 2, etc.
 function creerGenerateurDeNumeros(depart) {
-  // À compléter
+  let numero = depart;
+
+  return function () {
+    numero++;
+    return numero;
+  };
 }
 
 // ---------- Étape 2 : la fabrique de remises ----------
 // Renvoie une fonction (prix) => prix remisé, arrondi à l'entier (Math.round)
 function creerRemise(pourcentage) {
-  // À compléter
+  return function (prix) {
+    return Math.round(prix - (prix * pourcentage) / 100);
+  };
 }
 
 // ---------- Étape 3 : le panier aux données privées ----------
 // Renvoie un objet { ajouter, retirer, total, contenu } (voir le tableau du support)
 function creerPanier() {
-  // À compléter
+  const lignes = [];
+
+  return {
+    ajouter(platId, quantite) {
+      const existant = lignes.find((ligne) => ligne.platId === platId);
+
+      if (existant) {
+        existant.quantite += quantite;
+      } else {
+        lignes.push({ platId, quantite });
+      }
+    },
+
+    retirer(platId) {
+      const index = lignes.findIndex((ligne) => ligne.platId === platId);
+
+      if (index !== -1) {
+        lignes.splice(index, 1);
+      }
+    },
+
+    total(listePlats) {
+      return lignes.reduce((somme, ligne) => {
+        const plat = listePlats.find((p) => p.id === ligne.platId);
+        return somme + (plat ? plat.prix * ligne.quantite : 0);
+      }, 0);
+    },
+
+    contenu() {
+      return lignes.map((ligne) => ({ ...ligne }));
+    }
+  };
 }
 
 // ---------- Étape 4 (pour aller plus loin) : une seule fois ----------
 function uneSeuleFois(fonction) {
-  // À compléter
+  let dejaAppelee = false;
+  let resultat;
+
+  return function (...argumentsFonction) {
+    if (!dejaAppelee) {
+      resultat = fonction(...argumentsFonction);
+      dejaAppelee = true;
+    }
+
+    return resultat;
+  };
 }
 
 // ---------- Vérifications : ne pas modifier ----------
