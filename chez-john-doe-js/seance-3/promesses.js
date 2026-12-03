@@ -1,48 +1,88 @@
 // Séance 3 – Atelier 2 : la cuisine de Chez John Doe.
-//   node seance-3/promesses.js
 
 import { verifier, bilan, pause } from "../outils/verifier.js";
 
-// Déjà écrite : prépare un plat en « ms » millisecondes.
-// La promesse est rompue pour le Foutou sauce graine (plus d'ingrédients).
+// Préparation d'un plat avec une promesse
 function preparerPlat(nom, ms) {
   return new Promise((resolve, reject) => {
     if (nom === "Foutou sauce graine") {
       reject(new Error(`${nom} : plus d'ingrédients`));
       return;
     }
+
     setTimeout(() => resolve(`${nom} prêt`), ms);
   });
 }
 
 // ---------- Étape 1 : then, catch, finally ----------
-// Préparez le plat (1000 ms) avec then / catch / finally :
-// affichez le message ou « Erreur : … », puis « Ticket fermé ».
-// N'oubliez pas de RENVOYER la chaîne de promesses (return preparerPlat(...)...).
+
 function etape1(nom) {
-  // À compléter
+  return preparerPlat(nom, 1000)
+    .then((message) => {
+      console.log(message);
+    })
+    .catch((erreur) => {
+      console.log("Erreur : " + erreur.message);
+    })
+    .finally(() => {
+      console.log("Ticket fermé");
+    });
 }
 
 // ---------- Étape 2 : async / await ----------
-// Salade d'avocat (500 ms), puis Kedjenou de poulet (1000 ms), puis Dêguê (300 ms),
-// l'un APRÈS l'autre. Affichez chaque message. Renvoyez la durée totale en ms.
+
 async function servirMenu() {
-  // À compléter
+  // Enregistrer l'heure de début
+  const debut = Date.now();
+
+  // Préparer les plats successivement
+  const entree = await preparerPlat("Salade d'avocat", 500);
+  console.log(entree);
+
+  const plat = await preparerPlat("Kedjenou de poulet", 1000);
+  console.log(plat);
+
+  const dessert = await preparerPlat("Dêguê", 300);
+  console.log(dessert);
+
+  // Calculer et renvoyer la durée totale
+  const duree = Date.now() - debut;
+
+  return duree;
 }
 
 // ---------- Étape 3 : les erreurs ----------
-// Essaie de préparer « nom » (300 ms). En cas d'erreur : affiche l'erreur et prépare un Garba (300 ms).
-// Renvoie toujours un message. Affiche « Ticket fermé » dans tous les cas.
+
 async function servirAvecSecours(nom) {
-  // À compléter
+  try {
+    // Essayer de préparer le plat demandé
+    const message = await preparerPlat(nom, 300);
+    return message;
+
+  } catch (erreur) {
+    // Afficher l'erreur et préparer un Garba
+    console.log("Erreur : " + erreur.message);
+
+    const secours = await preparerPlat("Garba", 300);
+    return secours;
+
+  } finally {
+    // Fermer le ticket dans tous les cas
+    console.log("Ticket fermé");
+  }
 }
 
-// Lance l'erreur "Commande vide" si commande.lignes est vide ; renvoie "Commande valide" sinon.
+// Vérifier si une commande contient des plats
 async function verifierCommande(commande) {
-  // À compléter
+  if (commande.lignes.length === 0) {
+    throw new Error("Commande vide");
+  }
+
+  return "Commande valide";
 }
 
 // ---------- Exécution et vérifications : ne pas modifier ----------
+
 console.log("\nÉtape 1");
 await etape1("Garba");
 await etape1("Foutou sauce graine");
