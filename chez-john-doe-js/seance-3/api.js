@@ -1,36 +1,65 @@
-// Séance 3 – Atelier 3 : appeler le serveur de Chez John Doe.
-// Le serveur doit tourner dans un autre terminal : node serveur/serveur.js
-//   node seance-3/api.js
-
 const API = "http://localhost:3000/api";
 
-// ---------- Étape 3 : une erreur HTTP qui garde son statut ----------
+// Étape 3 : erreur HTTP
 class ErreurHttp extends Error {
   constructor(statut, message, details = []) {
     super(message);
     this.name = "ErreurHttp";
-    // À compléter : gardez statut et details dans this
+    this.statut = statut;
+    this.details = details;
   }
 }
 
-// ---------- Étape 2 : fetch + vérification de reponse.ok ----------
+// Étape 2 : récupérer les données JSON
 async function obtenirJSON(url, options) {
-  // À compléter
+  const reponse = await fetch(url, options);
+
+  if (!reponse.ok) {
+    const donnees = await reponse.json().catch(() => ({}));
+
+    throw new ErreurHttp(
+      reponse.status,
+      "Erreur HTTP " + reponse.status,
+      donnees.details
+    );
+  }
+
+  return reponse.json();
 }
 
-// ---------- Étape 1 : la carte ----------
+// Étape 1 : récupérer les plats
 async function lireCarte() {
-  // À compléter
+  return obtenirJSON(API + "/plats");
 }
 
-// ---------- Étape 3 : un message clair pour chaque erreur ----------
+// Étape 3 : gérer les messages d'erreur
 function messagePourUtilisateur(erreur) {
-  // À compléter
+  if (erreur.statut === 404) {
+    return "Plat introuvable";
+  }
+
+  if (erreur.statut >= 500) {
+    return "Le service a un problème, réessayez plus tard";
+  }
+
+  if (erreur instanceof SyntaxError) {
+    return "Réponse illisible du serveur";
+  }
+
+  if (erreur instanceof TypeError) {
+    return "Impossible de joindre le serveur";
+  }
+
+  return erreur.message;
 }
 
-// ---------- Étape 4 : envoyer une commande en POST ----------
+// Étape 4 : envoyer une commande
 async function passerCommande(client, lignes) {
-  // À compléter
+  return obtenirJSON(API + "/commandes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client, lignes })
+  });
 }
 
 // ---------- Exécution : ne pas modifier ----------
