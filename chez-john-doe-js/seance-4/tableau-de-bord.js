@@ -6,29 +6,77 @@ import { verifier, bilan, pause } from "../outils/verifier.js";
 
 // 1. Carte (/plats) et commandes (/commandes) EN MÊME TEMPS. Renvoie { plats, commandes }
 async function chargerTout() {
-  // À compléter
+  const [plats, commandes] = await Promise.all([
+    obtenirJSON(`${API}/plats`),
+    obtenirJSON(`${API}/commandes`)
+  ]);
+
+  return { plats, commandes };
 }
 
 // 3. Promise.all sur /plats, /commandes et /erreur (les « promotions », en panne)
 async function tableauDeBordAll() {
-  // À compléter
+  const [plats, commandes, promotions] = await Promise.all([
+    obtenirJSON(`${API}/plats`),
+    obtenirJSON(`${API}/commandes`),
+    obtenirJSON(`${API}/erreur`)
+  ]);
+
+  return { plats, commandes, promotions };
 }
 
 // 4. Promise.allSettled sur les mêmes adresses.
 // Renvoie { plats, commandes, promotions, erreurs } : null pour un bloc en échec, erreurs = les messages
 async function tableauDeBordAllSettled() {
-  // À compléter
+  const [plats, commandes, promotions] = await Promise.allSettled([
+    obtenirJSON(`${API}/plats`),
+    obtenirJSON(`${API}/commandes`),
+    obtenirJSON(`${API}/erreur`)
+  ]);
+
+  const erreurs = [];
+
+  for (const resultat of [plats, commandes, promotions]) {
+    if (resultat.status === "rejected") {
+      erreurs.push(resultat.reason.message);
+    }
+  }
+
+  return {
+    plats: plats.status === "fulfilled" ? plats.value : null,
+    commandes: commandes.status === "fulfilled" ? commandes.value : null,
+    promotions: promotions.status === "fulfilled" ? promotions.value : null,
+    erreurs
+  };
 }
 
 // 6. La valeur de « promesse » si elle arrive avant « ms » millisecondes, sinon l'erreur "Délai dépassé"
 async function avecDelaiMaximum(promesse, ms) {
-  // À compléter
+  const delai = pause(ms).then(() => {
+    throw new Error("Délai dépassé");
+  });
+
+  return await Promise.race([promesse, delai]);
 }
 
 // 7. Promise.any sur /aleatoire, /instable?echecs=1&cle=<unique> et /lent?ms=1500
 async function premiereReponse() {
-  // À compléter
+  const cle = Date.now();
+
+  return await Promise.any([
+    obtenirJSON(`${API}/aleatoire`),
+    obtenirJSON(`${API}/instable?echecs=1&cle=${cle}`),
+    obtenirJSON(`${API}/lent?ms=1500`)
+  ]);
 }
+const seq = await chronometrer(async () => {
+  const plats = await obtenirJSON(`${API}/plats`);
+  const commandes = await obtenirJSON(`${API}/commandes`);
+
+  return { plats, commandes };
+});
+
+console.log(`Durée séquentielle : ${seq.ms} ms`);
 
 // ---------- Exécution : ne pas modifier ----------
 const essayer = async (fn) => {
